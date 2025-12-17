@@ -307,6 +307,7 @@ const updateCameraOnScroll = () => {
 // Scroll event listener
 window.addEventListener("scroll", () => {
   calculateScrollStep();
+  hideScrollInstruction();
 });
 
 // Ensure wheel events allow page scrolling
@@ -318,12 +319,40 @@ if ("scrollRestoration" in history) {
   history.scrollRestoration = "manual";
 }
 
+// Scroll Instruction Popup
+const scrollInstruction = document.getElementById("scrollInstruction");
+let hasScrolled = false;
+
+// Show scroll instruction on page load
+const showScrollInstruction = () => {
+  if (scrollInstruction) {
+    scrollInstruction.classList.remove("hide");
+  }
+};
+
+// Hide scroll instruction when user starts scrolling
+const hideScrollInstruction = () => {
+  if (scrollInstruction && !hasScrolled) {
+    hasScrolled = true;
+    scrollInstruction.classList.add("hide");
+    // Remove element from DOM after animation
+    setTimeout(() => {
+      if (scrollInstruction) {
+        scrollInstruction.style.display = "none";
+      }
+    }, 500);
+  }
+};
+
 // Reset scroll position on page load/reload
 const resetScroll = () => {
   window.scrollTo(0, 0);
   targetStep = 0;
   currentStep = 0;
+  hasScrolled = false;
   calculateScrollStep();
+  // Show instruction after a short delay
+  setTimeout(showScrollInstruction, 500);
 };
 
 // Reset immediately if page is already loaded
